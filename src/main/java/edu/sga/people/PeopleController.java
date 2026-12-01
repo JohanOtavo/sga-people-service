@@ -61,6 +61,22 @@ public class PeopleController {
         return present(find(personId));
     }
 
+    @GetMapping("/internal/batch")
+    public Map<String, Object> getActivePeople(@RequestParam String personIds, HttpServletRequest request) {
+        requireInternal(request);
+        List<Long> ids = new ArrayList<>();
+        try {
+            for (String value : personIds.split(",")) if (!value.isBlank()) ids.add(Long.parseLong(value));
+        } catch (NumberFormatException exception) {
+            fail(HttpStatus.BAD_REQUEST, "VALIDATION_ERROR", "La lista de personas no es válida.");
+        }
+        ids = ids.stream().distinct().limit(100).toList();
+        if (ids.isEmpty()) return Map.of("items", List.of());
+        String placeholders = String.join(",", java.util.Collections.nCopies(ids.size(), "?"));
+        List<Map<String, Object>> rows = jdbc.queryForList("SELECT * FROM person WHERE status='ACTIVO' AND id IN (" + placeholders + ")", ids.toArray());
+        return Map.of("items", rows.stream().map(this::present).toList());
+    }
+
     @PostMapping
     @Transactional
     public Map<String, Object> create(@RequestBody Map<String, Object> body, HttpServletRequest request) {
