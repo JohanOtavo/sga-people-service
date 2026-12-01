@@ -1,0 +1,23 @@
+package edu.sga.people;
+
+import java.util.Map;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.server.ResponseStatusException;
+
+@RestControllerAdvice
+class ApiExceptionHandler {
+    @ExceptionHandler(ResponseStatusException.class)
+    ResponseEntity<Map<String, String>> responseStatus(ResponseStatusException exception) {
+        String reason = exception.getReason() == null ? "REQUEST_FAILED|La solicitud no pudo completarse." : exception.getReason();
+        String[] parts = reason.split("\\|", 2);
+        return ResponseEntity.status(exception.getStatusCode()).body(Map.of("code", parts[0],
+                "message", parts.length > 1 ? parts[1] : "La solicitud no pudo completarse."));
+    }
+
+    @ExceptionHandler(Exception.class)
+    ResponseEntity<Map<String, String>> unexpected(Exception exception) {
+        return ResponseEntity.internalServerError().body(Map.of("code", "INTERNAL_ERROR", "message", "Ocurrió un error interno."));
+    }
+}
