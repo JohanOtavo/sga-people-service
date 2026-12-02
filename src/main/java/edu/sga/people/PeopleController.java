@@ -32,14 +32,18 @@ public class PeopleController {
 
     public PeopleController(JdbcTemplate jdbc) { this.jdbc = jdbc; }
 
+    static int normalizedPage(int page) { return Math.max(0, page); }
+
+    static int normalizedPageSize(int pageSize) { return Math.min(100, Math.max(1, pageSize)); }
+
     @GetMapping
     public Map<String, Object> list(@RequestParam(required = false) String search,
             @RequestParam(required = false) String category, @RequestParam(required = false) String status,
             @RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "20") int pageSize,
             HttpServletRequest request) {
         requireAdmin(request);
-        int safePage = Math.max(0, page);
-        int safeSize = Math.min(100, Math.max(1, pageSize));
+        int safePage = normalizedPage(page);
+        int safeSize = normalizedPageSize(pageSize);
         StringBuilder where = new StringBuilder(" WHERE TRUE");
         List<Object> values = new ArrayList<>();
         if (search != null && !search.isBlank()) {
