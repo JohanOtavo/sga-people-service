@@ -137,7 +137,7 @@ public class PeopleController {
             fail(HttpStatus.SERVICE_UNAVAILABLE, "IDENTITY_SERVICE_UNAVAILABLE", "No fue posible sincronizar el acceso de la persona.");
         }
         try {
-            RestClient.create(identityUrl).patch().uri("/v1/identity/internal/people/{id}/status", personId)
+            ServiceHttpClient.create(identityUrl).patch().uri("/v1/identity/internal/people/{id}/status", personId)
                     .header("X-SGA-Service-Token", token).body(Map.of("status", "INACTIVO")).retrieve().toBodilessEntity();
         } catch (RestClientResponseException exception) {
             fail(HttpStatus.SERVICE_UNAVAILABLE, "IDENTITY_SERVICE_UNAVAILABLE", "No fue posible sincronizar el acceso; la persona conserva su estado actual.");
